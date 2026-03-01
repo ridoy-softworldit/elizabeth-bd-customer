@@ -1,9 +1,9 @@
 "use client";
 
-import axios from "axios";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useGetAllProductsQuery } from "@/redux/featured/product/productApi";
 
 interface Category {
   _id: string;
@@ -23,40 +23,27 @@ interface Product {
 
 export default function OtherCategoryCarousel() {
   const railRef = useRef<HTMLDivElement>(null);
+  const { data: productsData, isLoading } = useGetAllProductsQuery({});
   const [categories, setCategories] = useState<Record<string, Product[]>>({});
-  const [isLoading, setIsLoading] = useState(true);
-
-  const BASE_URL = process.env.NEXT_PUBLIC_BASE_API;
   
   useEffect(() => {
-    const fetchProducts = async () => {
-      setIsLoading(true);
-      try {
-        const res = await axios.get(`${BASE_URL}/product/`);
-        const data: Product[] = res.data.data;
+    if (!productsData) return;
 
-        const grouped: Record<string, Product[]> = {};
+    const data: Product[] = productsData.data || [];
+    const grouped: Record<string, Product[]> = {};
 
-        data.forEach((p) => {
-          p.categoryAndTags.categories.forEach((cat) => {
-            // Only include non-book categories
-            if (cat.mainCategory?.toLowerCase() !== 'book') {
-              const catName = cat.name;
-              if (!grouped[catName]) grouped[catName] = [];
-              grouped[catName].push(p);
-            }
-          });
-        });
+    data.forEach((p) => {
+      p.categoryAndTags.categories.forEach((cat) => {
+        if (cat.mainCategory?.toLowerCase() !== 'book') {
+          const catName = cat.name;
+          if (!grouped[catName]) grouped[catName] = [];
+          grouped[catName].push(p);
+        }
+      });
+    });
 
-        setCategories(grouped);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchProducts();
-  }, [BASE_URL]);
+    setCategories(grouped);
+  }, [productsData]);
 
   const scrollBy = (delta: number) => {
     const el = railRef.current;

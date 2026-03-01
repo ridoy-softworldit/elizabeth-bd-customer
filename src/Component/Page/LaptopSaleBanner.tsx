@@ -5,23 +5,15 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
+import { useGetSettingsQuery } from "@/redux/featured/settings/settingsApi";
 
 const AUTOPLAY_MS = 5000;
 
 const LaptopSaleBanner = () => {
-  const [settings, setSettings] = useState<any>(null);
+  const { data, isLoading } = useGetSettingsQuery({});
+  const settings = data?.data;
   const [index, setIndex] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  // ✅ Fetch settings from backend
-  useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_BASE_API}/settings`)
-      .then((res) => res.json())
-      .then((data) => {
-        setSettings(data?.data);
-      })
-      .catch((err) => console.error("Settings fetch error:", err));
-  }, []);
 
   const slides = settings?.sliderImages || [];
   const len = slides.length;
@@ -57,7 +49,7 @@ const LaptopSaleBanner = () => {
 
   const goTo = (i: number) => setIndex(i);
 
-  if (!len) {
+  if (isLoading || !len) {
     return (
       <div className="relative w-full h-[150px] sm:h-[300px] md:h-[400px] lg:h-[300px] bg-gray-100 animate-pulse rounded-md mt-5"></div>
     );

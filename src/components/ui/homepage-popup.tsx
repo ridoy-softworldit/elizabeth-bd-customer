@@ -2,30 +2,25 @@
 "use client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"; // from shadcn
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { useGetSettingsQuery } from "@/redux/featured/settings/settingsApi";
 
 export default function HomepagePopup() {
-  const [settings, setSettings] = useState<any>(null);
+  const { data } = useGetSettingsQuery({});
+  const settings = data?.data;
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_BASE_API}/settings`)
-      .then((res) => res.json())
-      .then((data) => {
-        const settingsData = data?.data;
-        setSettings(settingsData);
-
-        const hasSeenPopup = sessionStorage.getItem("seenPopup"); 
-
-        if (!hasSeenPopup && settingsData?.enableHomepagePopup) {
-          setTimeout(() => {
-            setOpen(true);
-            sessionStorage.setItem("seenPopup", "true"); 
-          }, settingsData?.popupDelay || 2000);
-        }
-      })
-      .catch((err) => console.error("Settings fetch error:", err));
-  }, []);
+    if (!settings?.enableHomepagePopup) return;
+    
+    const hasSeenPopup = sessionStorage.getItem("seenPopup");
+    if (!hasSeenPopup) {
+      setTimeout(() => {
+        setOpen(true);
+        sessionStorage.setItem("seenPopup", "true");
+      }, settings?.popupDelay || 2000);
+    }
+  }, [settings]);
 
   if (!settings?.enableHomepagePopup) return null;
 

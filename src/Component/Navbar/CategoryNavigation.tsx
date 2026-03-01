@@ -26,7 +26,7 @@ export default function CategoryNavigation({ isMobileMenuOpen, setIsMobileMenuOp
   };
   
   // Fetch categories from API
-  const { data: categoriesResponse } = useGetAllCategoriesQuery();
+  const { data: categoriesResponse, isLoading } = useGetAllCategoriesQuery();
   const categories = (Array.isArray(categoriesResponse) ? categoriesResponse : ((categoriesResponse as unknown) as Record<string, unknown>)?.data || []) as TCategory[];
   
   // Group categories by mainCategory
@@ -126,7 +126,14 @@ export default function CategoryNavigation({ isMobileMenuOpen, setIsMobileMenuOp
             </Link>
             
             {/* Main Category Tabs */}
-            {mainCategories.map((mainCat) => {
+            {isLoading ? (
+              Array.from({ length: 6 }).map((_, index) => (
+                <div key={index} className="px-6 py-3">
+                  <div className="h-5 w-20 bg-gray-200 rounded animate-pulse"></div>
+                </div>
+              ))
+            ) : (
+              mainCategories.map((mainCat) => {
               // Check if current page belongs to this main category
               const isActive = pathname === `/category/${mainCat}` || 
                 (pathname?.startsWith('/category/subcategory/') && (() => {
@@ -153,7 +160,8 @@ export default function CategoryNavigation({ isMobileMenuOpen, setIsMobileMenuOp
                   {getBengaliName(mainCat)}
                 </Link>
               );
-            })}
+              })
+            )}
           </div>
         </div>
         
@@ -162,7 +170,12 @@ export default function CategoryNavigation({ isMobileMenuOpen, setIsMobileMenuOp
           <div className="bg-white border-t border-gray-200 py-3">
             <div className="flex justify-center items-center">
               <div className="flex flex-wrap gap-6 justify-center">
-                {(() => {
+                {isLoading ? (
+                  Array.from({ length: 7 }).map((_, index) => (
+                    <div key={index} className="h-4 w-24 bg-gray-200 rounded animate-pulse"></div>
+                  ))
+                ) : (
+                  (() => {
                   // Determine which main category to show
                   let targetMainCategory = null;
                   let currentCategory = null;
@@ -214,7 +227,8 @@ export default function CategoryNavigation({ isMobileMenuOpen, setIsMobileMenuOp
                   }
                   
                   return null;
-                })()}
+                  })()
+                )}
               </div>
             </div>
           </div>

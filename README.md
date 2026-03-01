@@ -1,1 +1,1 @@
-Elizabethbd bazar customer
+Elizabethbd Ecommerce Frontend 

@@ -1,9 +1,10 @@
 "use client";
 
-import axios from "axios";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useGetAllCategoriesQuery } from "@/redux/featured/category/categoryApi";
+import { useGetAllProductsQuery } from "@/redux/featured/product/productApi";
 
 interface Category {
   _id: string;
@@ -30,53 +31,36 @@ interface Product {
 
 export default function ProdCarousel() {
   const railRef = useRef<HTMLDivElement>(null);
+  const { data: categoriesData } = useGetAllCategoriesQuery();
+  const { data: productsData, isLoading } = useGetAllProductsQuery({});
   const [categories, setCategories] = useState<Record<string, Product[]>>({});
-  const [isLoading, setIsLoading] = useState(true);
 
-  const BASE_URL = process.env.NEXT_PUBLIC_BASE_API; // .env থেকে আসছে
   useEffect(() => {
-    const fetchData = async () => {
-      setIsLoading(true);
-      try {
-        // Fetch both categories and products
-        const [categoriesRes, productsRes] = await Promise.all([
-          axios.get(`${BASE_URL}/category/`),
-          axios.get(`${BASE_URL}/product/`)
-        ]);
-        
-        const allCategories = categoriesRes.data.data;
-        const allProducts: Product[] = productsRes.data.data;
-        
-        // Filter book categories
-        const bookCategories = (allCategories as ApiCategory[]).filter((cat) => 
-          cat.mainCategory?.toLowerCase() === 'book'
-        );
-        
-        const grouped: Record<string, Product[]> = {};
-        
-        // For each book category, find products that belong to it
-        bookCategories.forEach((bookCat) => {
-          const categoryProducts = allProducts.filter((product) => 
-            product.categoryAndTags.categories.some((prodCat) => 
-              prodCat.slug === bookCat.slug || prodCat.name === bookCat.name
-            )
-          );
-          
-          if (categoryProducts.length > 0) {
-            grouped[bookCat.name] = categoryProducts;
-          }
-        });
-        
-         Object.keys(grouped);
-        setCategories(grouped);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setIsLoading(false);
+    if (!categoriesData || !productsData) return;
+
+    const allCategories = Array.isArray(categoriesData) ? categoriesData : (categoriesData as Record<string, unknown>)?.data || [];
+    const allProducts: Product[] = productsData.data || [];
+    
+    const bookCategories = (allCategories as ApiCategory[]).filter((cat) => 
+      cat.mainCategory?.toLowerCase() === 'book'
+    );
+    
+    const grouped: Record<string, Product[]> = {};
+    
+    bookCategories.forEach((bookCat) => {
+      const categoryProducts = allProducts.filter((product) => 
+        product.categoryAndTags.categories.some((prodCat) => 
+          prodCat.slug === bookCat.slug || prodCat.name === bookCat.name
+        )
+      );
+      
+      if (categoryProducts.length > 0) {
+        grouped[bookCat.name] = categoryProducts;
       }
-    };
-    fetchData();
-  }, [BASE_URL]);
+    });
+    
+    setCategories(grouped);
+  }, [categoriesData, productsData]);
 
   const scrollBy = (delta: number) => {
     const el = railRef.current;
