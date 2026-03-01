@@ -1,10 +1,15 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React, { useRef } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useGetFeaturedCategoriesQuery } from "@/redux/featured/category/categoryApi";
+
+interface Category {
+  _id: string;
+  slug: string;
+  bannerImg: string;
+  name: string;
+}
 
 const FeaturedCategories: React.FC = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -57,7 +62,7 @@ const FeaturedCategories: React.FC = () => {
           ref={scrollRef}
           className="flex gap-6 overflow-x-auto scroll-smooth pb-4 no-scrollbar"
         >
-          {featuredCategories.map((category: any) => (
+          {featuredCategories.map((category: Category) => (
             <Link href={`/category/subcategory/${category.slug}`} key={category._id}>
               <div className="flex-shrink-0 w-[180px] text-center hover:scale-105 transition-transform">
                 {/* Circular Image */}

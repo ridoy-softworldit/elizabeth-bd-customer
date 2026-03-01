@@ -72,8 +72,8 @@ export default function FAQPage() {
     <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">FAQ</h1>
-          <p className="text-lg text-gray-600">
+          <h1 className="text-3xl font-bold text-gray-900 mb-4">FAQ</h1>
+          <p className="text-sm text-gray-600">
             আপনাদের মনে হুট হাট করে প্রায়শই কিছু প্রশ্ন উকি দেয়। দেখেন তো নিচের প্রশ্নগুলোর মধ্যে কমন পড়েছে কিনা?
           </p>
         </div>
@@ -88,7 +88,7 @@ export default function FAQPage() {
                 onClick={() => toggleFAQ(index)}
                 className="w-full px-6 py-4 text-left flex justify-between items-center hover:bg-gray-50 transition-colors"
               >
-                <span className="font-medium text-gray-900 pr-4">
+                <span className="text-sm font-medium text-gray-900 pr-4">
                   {faq.question}
                 </span>
                 {openIndex === index ? (
@@ -99,7 +99,7 @@ export default function FAQPage() {
               </button>
               {openIndex === index && (
                 <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
-                  <p className="text-gray-700">{faq.answer}</p>
+                  <p className="text-sm text-gray-700">{faq.answer}</p>
                 </div>
               )}
             </div>
@@ -107,7 +107,7 @@ export default function FAQPage() {
         </div>
 
         <div className="mt-12 text-center">
-          <p className="text-gray-600 mb-4">
+          <p className="text-sm text-gray-600 mb-4">
             আপনার প্রশ্নের উত্তর খুঁজে পাননি?
           </p>
           <Link
